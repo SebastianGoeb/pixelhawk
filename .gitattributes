@@ -1,0 +1,2 @@
+# Screenshots are stored in Git LFS so the repo stays small.
+*.png filter=lfs diff=lfs merge=lfs -text

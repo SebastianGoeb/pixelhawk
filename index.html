@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pixelhawk</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Pixelhawk" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+  </head>
+  <body>
+    <main id="feed" tabindex="0" aria-label="Changed screenshots"></main>
+    <header id="details" hidden>
+      <strong id="name"></strong>
+      <span id="facts"></span>
+    </header>
+    <footer id="controls" hidden>
+      <span id="position"></span>
+      <button id="highlight" type="button" aria-pressed="false">
+        Highlight changes
+      </button>
+    </footer>
+    <p id="hint">
+      <span><b>Swipe up</b> for the next screenshot</span>
+      <span><b>Hold</b> to see the other version</span>
+      <span><b>Double-tap</b> or pinch to zoom</span>
+      <span><b>Tap</b> for details</span>
+    </p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
