@@ -1,18 +1,17 @@
 import type { Change } from "./card.ts";
 
-// Built into the page, so that it can read their pixels wherever it is hosted.
 const files = import.meta.glob<string>("../demo/**/*.png", {
   eager: true,
   import: "default",
-  query: "?inline",
+  query: "?url",
 });
 
 function change(name: string): Change {
-  return {
-    name,
-    old: files[`../demo/${name}.old.png`],
-    new: files[`../demo/${name}.new.png`],
+  const source = (version: string) => {
+    const url = files[`../demo/${name}.${version}.png`];
+    return url ? () => Promise.resolve(url) : undefined;
   };
+  return { name, old: source("old"), new: source("new") };
 }
 
 /** Differences between the two editions of the demo app, large and small. */

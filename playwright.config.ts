@@ -28,7 +28,7 @@ export default defineConfig({
     },
     {
       name: "pixelhawk",
-      testMatch: "review.e2e.ts",
+      testMatch: ["review.e2e.ts", "open.e2e.ts"],
       snapshotPathTemplate: "docs/screenshots/{arg}{ext}",
       use: {
         baseURL: "http://localhost:4173",
