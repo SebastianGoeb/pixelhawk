@@ -198,6 +198,14 @@ body:not(.highlighting) canvas,
   --sign: "~";
 }
 
+/* There is no screenshot to keep clear of, so say it in the middle. */
+.card[data-layout] .cell.missing .label {
+  top: 50%;
+  background: none;
+  font-size: 18px;
+  translate: -50% -50%;
+}
+
 /* A thin line at the very bottom. With the details it becomes the upper edge
    of the controls and gets a marker, as in a video player. */
 #progress {

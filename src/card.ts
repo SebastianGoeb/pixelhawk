@@ -108,6 +108,7 @@ export function createCard(change: Change, onTap: () => void): Card {
   function show(cell: Cell, version: Version) {
     cell.element.dataset.shows = version;
     const exists = change[version] !== undefined;
+    cell.element.classList.toggle("missing", !exists);
     const title = version === "old" ? "Old" : "New";
     cell.label.textContent = exists ? title : `Not in the ${version} version`;
   }

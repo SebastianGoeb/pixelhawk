@@ -46,6 +46,15 @@ const isOnScreen = async (page: Page, name: string) =>
     )
     .toBe(0);
 
+async function isCentred(page: Page, text: string) {
+  const label = page.getByText(text).filter({ visible: true });
+  await expect(label).toBeInViewport({ ratio: 1 });
+  const { x, y, width, height } = (await label.boundingBox())!;
+  const screen = page.viewportSize()!;
+  expect(x + width / 2).toBeCloseTo(screen.width / 2, 0);
+  expect(y + height / 2).toBeCloseTo(screen.height / 2, 0);
+}
+
 const boxOf = async (page: Page, name: string, version: "old" | "new") =>
   (await image(page, name, version).last().boundingBox())!;
 
@@ -163,7 +172,7 @@ test("an added screenshot says so and has nothing to compare", async ({
   ).toBeHidden();
   const touch = await fingers(page);
   await touch.down([200, 400]);
-  await expect(page.getByText("Not in the old version").last()).toBeVisible();
+  await isCentred(page, "Not in the old version");
   await touch.up();
 });
 
@@ -236,7 +245,7 @@ test("a removed screenshot says so and shows its old version", async ({
   ).toBeVisible();
   const touch = await fingers(page);
   await touch.down([200, 400]);
-  await expect(page.getByText("Not in the new version").last()).toBeVisible();
+  await isCentred(page, "Not in the new version");
   await touch.up();
 });
 
