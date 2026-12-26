@@ -13,6 +13,8 @@ export async function fingers(page: Page) {
   return {
     down: (...at: Point[]) => send("touchStart", at),
     up: () => send("touchEnd", []),
+    /** Moves every finger at once, without steps in between. */
+    jump: (...to: Point[]) => send("touchMove", to),
     /** Moves every finger in a straight line, in small steps. */
     async move(from: Point[], to: Point[]) {
       for (let step = 1; step <= 10; step++) {
