@@ -26,3 +26,12 @@ export async function fingers(page: Page) {
     },
   };
 }
+
+export async function swipeUp(page: Page) {
+  const touch = await fingers(page);
+  const { width, height } = page.viewportSize()!;
+  const from: [number, number] = [width / 2, height * 0.85];
+  await touch.down(from);
+  await touch.move([from], [[width / 2, height * 0.2]]);
+  await touch.up();
+}

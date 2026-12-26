@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fingers } from "./fingers.ts";
+import { fingers, swipeUp } from "./fingers.ts";
 
 const card = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
@@ -13,15 +13,6 @@ async function open(page: Page) {
   await page.goto("/demo");
   await isLoaded(page, "phone/birds");
   await page.evaluate(() => document.fonts.ready);
-}
-
-async function swipeUp(page: Page) {
-  const touch = await fingers(page);
-  const { width, height } = page.viewportSize()!;
-  const from: [number, number] = [width / 2, height * 0.85];
-  await touch.down(from);
-  await touch.move([from], [[width / 2, height * 0.2]]);
-  await touch.up();
 }
 
 async function swipeTo(page: Page, name: string) {

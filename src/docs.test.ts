@@ -26,3 +26,13 @@ test("every tested screenshot is shown in the docs", () => {
   );
   expect(tested.filter((file) => !shown.has(file))).toEqual([]);
 });
+
+test("every requirement has a test of the same name", () => {
+  const page = readFileSync("docs/requirements.md", "utf8");
+  const tests = readFileSync("e2e/requirements.e2e.ts", "utf8");
+  const names = (text: string, pattern: RegExp) =>
+    [...text.matchAll(pattern)].map(([, name]) => name).sort();
+  expect(names(tests, /^test\("(.+?)"/gm)).toEqual(
+    names(page, /^- \*\*(.+)\.\*\*/gm),
+  );
+});
