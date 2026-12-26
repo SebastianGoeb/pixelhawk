@@ -27,15 +27,12 @@ test("every tested screenshot is shown in the docs", () => {
   expect(tested.filter((file) => !shown.has(file))).toEqual([]);
 });
 
-test("every requirement is tested, or says that it isn't met yet", () => {
+test("every requirement has a test of the same name", () => {
   const page = readFileSync("docs/requirements.md", "utf8");
   const tests = readFileSync("e2e/requirements.e2e.ts", "utf8");
-  const requirements = [...page.matchAll(/^- \*\*(.+)\.\*\*(.*)$/gm)];
-  const met = requirements
-    .filter(([, , rest]) => !rest.includes("Not yet"))
-    .map(([, name]) => name);
-  const tested = [...tests.matchAll(/^test\("(.+?)"/gm)].map(
-    ([, name]) => name,
+  const names = (text: string, pattern: RegExp) =>
+    [...text.matchAll(pattern)].map(([, name]) => name).sort();
+  expect(names(tests, /^test\("(.+?)"/gm)).toEqual(
+    names(page, /^- \*\*(.+)\.\*\*/gm),
   );
-  expect(tested.sort()).toEqual(met.sort());
 });
