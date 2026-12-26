@@ -2,7 +2,15 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["coverage", "dist", "playwright-report", "test-results"] },
+  {
+    ignores: [
+      "coverage",
+      "dist",
+      "dist-demo-app",
+      "playwright-report",
+      "test-results",
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
 );

@@ -37,6 +37,10 @@ You see both versions at once whenever that doesn't make them smaller. Otherwise
 
 <img src="screenshots/rotated-phone.png" width="440" alt="Phone screenshot, phone on its side">
 
+A screenshot that is much taller than your phone is shown whole, so it starts out small. Zoom in to read it.
+
+<img src="screenshots/longer.png" width="220" alt="A long page, shown whole">
+
 **Hold** a screenshot to swap it for its other version in the same spot. Differences then stand out as movement.
 
 <img src="screenshots/holding.png" width="220" alt="Holding shows the old version">

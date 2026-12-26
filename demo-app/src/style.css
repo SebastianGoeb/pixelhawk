@@ -1,0 +1,477 @@
+:root {
+  --ink: #17352b;
+  --blue: #0a7ea4;
+  --orange: #f26b21;
+  --line: #d5dedb;
+  color: var(--ink);
+  background: #fff;
+  font:
+    16px/1.5 "Inter Variable",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  padding-bottom: 64px;
+}
+
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 20px 16px 32px;
+}
+
+h1,
+h2 {
+  margin: 0 0 8px;
+  font-family: "Source Serif 4 Variable", serif;
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: 36px;
+}
+
+h2 {
+  margin-top: 24px;
+  font-size: 24px;
+}
+
+p {
+  margin: 0 0 16px;
+}
+
+a {
+  color: var(--blue);
+}
+
+.lead {
+  max-width: 56ch;
+  font-size: 18px;
+}
+
+nav {
+  position: fixed;
+  z-index: 1;
+  inset: auto 0 0;
+  display: flex;
+  height: 64px;
+  background: var(--ink);
+}
+
+nav a {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  border-top: 4px solid transparent;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  border-color: var(--orange);
+}
+
+input,
+select,
+textarea,
+button {
+  color: inherit;
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #8ca19a;
+  border-radius: 8px;
+  background: #fff;
+  appearance: none;
+}
+
+button,
+.button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button {
+  display: inline-block;
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #1c0d04;
+  text-decoration: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+
+.chips button {
+  padding-inline: 14px;
+  font-size: 14px;
+}
+
+.chips [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.card i {
+  font-size: 13px;
+}
+
+.card .bird {
+  height: 110px;
+  margin-bottom: 8px;
+}
+
+/* The new edition colours each card by the bird's order. */
+.Falconiformes {
+  background: #e6d8f1;
+}
+.Accipitriformes {
+  background: #ffd9c2;
+}
+.Strigiformes {
+  background: #f8e3a6;
+}
+.Coraciiformes,
+.Pelecaniformes {
+  background: #c3e6f1;
+}
+.Piciformes {
+  background: #ffd0d0;
+}
+.Anseriformes {
+  background: #c9ead6;
+}
+.Psittaciformes {
+  background: #dcf0c4;
+}
+.Passeriformes {
+  background: #d3e0f5;
+}
+
+.portrait {
+  display: grid;
+  place-items: center;
+  margin: -20px -16px 20px;
+  padding: 16px;
+  background: #c3e6f1;
+}
+
+.portrait .bird {
+  height: 250px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+  margin: 0;
+}
+
+dl div {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+dt,
+small {
+  font-size: 13px;
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+td,
+table th {
+  padding: 10px 8px 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+table .bird {
+  display: block;
+  height: 90px;
+}
+
+.today {
+  min-height: calc(100vh - 64px);
+  margin: -20px -16px -32px;
+  padding: 32px 16px;
+  background: #223a5e;
+  color: #fff;
+  text-align: center;
+}
+
+.today .bird {
+  height: 300px;
+  margin: 20px 0;
+}
+
+.today .lead {
+  margin-inline: auto;
+}
+
+.note {
+  margin: 20px 0;
+  padding: 4px 20px;
+  border-radius: 10px;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 12px 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--line);
+  appearance: none;
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+progress::-webkit-progress-value {
+  background: var(--orange);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.answers button {
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 18px;
+}
+
+.answers .bird {
+  display: block;
+  height: 120px;
+  margin: 0 auto 8px;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.log p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.log small {
+  text-align: right;
+}
+
+.count {
+  color: #b0440c;
+}
+
+form,
+label {
+  display: grid;
+  gap: 6px;
+}
+
+form {
+  gap: 18px;
+  max-width: 560px;
+}
+
+label {
+  font-weight: 600;
+}
+
+label > * {
+  font-weight: 400;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+
+.map text {
+  fill: var(--ink);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.map text[fill] {
+  fill: #fff;
+}
+
+.map .place {
+  stroke: #cfe6bd;
+  stroke-width: 5px;
+  paint-order: stroke;
+}
+
+.zoo section {
+  margin-top: 16px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.tree {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+}
+
+.tree .link {
+  fill: none;
+  stroke-width: 3px;
+}
+
+.tree a circle {
+  stroke-width: 2px;
+}
+
+.tree text {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tree .group,
+.tree .order {
+  font-size: 11px;
+  stroke: #fff;
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.tree .order {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@media (min-width: 700px) {
+  body {
+    padding: 56px 0 0;
+  }
+
+  main {
+    padding: 28px 28px 40px;
+  }
+
+  nav {
+    inset: 0 0 auto;
+    height: 56px;
+    padding: 0 16px;
+  }
+
+  nav a {
+    flex: none;
+    padding: 0 18px;
+    border-top: 0;
+    border-bottom: 4px solid transparent;
+    font-size: 15px;
+  }
+
+  .portrait {
+    margin: 0;
+    border-radius: 12px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .species,
+  .zoo {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 40px;
+  }
+}

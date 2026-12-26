@@ -6,18 +6,21 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc && vite build",
+    "dev:demo-app": "vite demo-app --host",
+    "build:demo-app": "vite build demo-app",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:e2e:update": "playwright test --update-snapshots"
+    "test:e2e:update": "playwright test --project field-guide --update-snapshots=all && playwright test --project pixelhawk --update-snapshots=all"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource-variable/source-serif-4": "^6.0.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
