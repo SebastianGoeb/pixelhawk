@@ -37,6 +37,9 @@ export interface Answer<T> {
 /** A problem that the reader can do something about. */
 export class GitHubError extends Error {}
 
+/** Something that GitHub shows only to some people, or that isn't there. */
+export class NoAccessError extends GitHubError {}
+
 interface RawPull {
   number: number;
   title: string;
@@ -75,12 +78,14 @@ export interface Options {
   store: Store;
   fetch: typeof fetch;
   now: () => number;
+  /** What to ask with. Without a token, GitHub shows only what is public. */
+  getToken: () => Promise<string | undefined>;
 }
 
 export type GitHub = ReturnType<typeof createGitHub>;
 
 /**
- * Reads public repositories, and downloads as little as possible:
+ * Reads repositories, and downloads as little as possible:
  *
  * - What can never change is saved for good: comparisons between two commits,
  *   merged pull requests, and images.
@@ -88,10 +93,10 @@ export type GitHub = ReturnType<typeof createGitHub>;
  *   pull requests share is downloaded once.
  * - What can change is asked for again, but not twice within a minute.
  */
-export function createGitHub({ store, fetch, now }: Options) {
+export function createGitHub({ store, fetch, now, getToken }: Options) {
   const running = new Map<string, Promise<unknown>>();
-  // Whether the last image came from LFS, to try the right server first.
-  let usesLfs = false;
+  // Where the last image was found, to look there first.
+  let lastSource = "plain";
 
   /** Lets callers that want the same thing at the same time share it. */
   function once<T>(key: string, run: () => Promise<T>): Promise<T> {
@@ -102,9 +107,10 @@ export function createGitHub({ store, fetch, now }: Options) {
     return promise;
   }
 
-  async function download(url: string): Promise<Response> {
+  async function download(url: string, token?: string): Promise<Response> {
+    const headers = token ? { authorization: `Bearer ${token}` } : undefined;
     try {
-      return await fetch(url);
+      return await fetch(url, { headers });
     } catch {
       throw new GitHubError(
         "GitHub can’t be reached. Check your connection and try again.",
@@ -113,18 +119,23 @@ export function createGitHub({ store, fetch, now }: Options) {
   }
 
   async function ask<T>(path: string): Promise<T> {
-    const response = await download(`${API}/repos/${path}`);
+    const token = await getToken();
+    const response = await download(`${API}/repos/${path}`, token);
     if (response.ok) return (await response.json()) as T;
     if (response.headers.get("x-ratelimit-remaining") === "0") {
       const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
       const minutes = Math.max(1, Math.ceil((reset - now()) / 60_000));
       throw new GitHubError(
-        `GitHub allows 60 requests an hour without signing in, and they are used up. Try again in ${minutes} min.`,
+        token
+          ? `GitHub allows no more requests for now. Try again in ${minutes} min.`
+          : `GitHub allows 60 requests an hour without signing in, and they are used up. Try again in ${minutes} min.`,
       );
     }
     if (response.status === 404) {
-      throw new GitHubError(
-        "GitHub doesn’t show this to everyone. It is private, or it doesn’t exist.",
+      throw new NoAccessError(
+        token
+          ? "It doesn’t exist, or Pixelhawk isn’t allowed to see this repository yet."
+          : "GitHub doesn’t show this to everyone. It is private, or it doesn’t exist.",
       );
     }
     throw new GitHubError(
@@ -257,18 +268,29 @@ export function createGitHub({ store, fetch, now }: Options) {
   async function downloadImage(repo: Repo, { commit, path }: ImageFile) {
     const file = path.split("/").map(encodeURIComponent).join("/");
     const place = `${slug(repo)}/${commit}/${file}`;
-    const servers = [
-      { lfs: false, url: `https://raw.githubusercontent.com/${place}` },
-      { lfs: true, url: `https://media.githubusercontent.com/media/${place}` },
-    ];
-    if (usesLfs) servers.reverse();
-    for (const { lfs, url } of servers) {
-      const response = await download(url);
+    const sources: Record<string, () => string | Promise<string>> = {
+      plain: () => `https://raw.githubusercontent.com/${place}`,
+      lfs: () => `https://media.githubusercontent.com/media/${place}`,
+    };
+    // The addresses above are for public repositories. For private ones,
+    // GitHub hands out an address that works for a short time.
+    if (await getToken()) {
+      sources.private = async () => {
+        const about = await ask<{ download_url: string }>(
+          `${slug(repo)}/contents/${file}?ref=${commit}`,
+        );
+        return about.download_url;
+      };
+    }
+    const names = Object.keys(sources).filter((name) => name !== lastSource);
+    if (lastSource in sources) names.unshift(lastSource);
+    for (const name of names) {
+      const response = await download(await sources[name]());
       if (!response.ok) continue;
       const image = await response.blob();
       // The ordinary server has only a note in place of a file in LFS.
       if ((await image.slice(0, POINTER.length).text()) === POINTER) continue;
-      usesLfs = lfs;
+      lastSource = name;
       return image;
     }
     throw new GitHubError("GitHub didn’t send this image.");

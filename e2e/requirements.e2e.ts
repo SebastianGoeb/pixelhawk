@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fingers, swipeUp } from "./fingers.ts";
-import { fakeGitHub } from "./github.ts";
+import { fakeGitHub, fakePrivateGitHub } from "./github.ts";
 
 // One test per requirement in docs/requirements.md, with the same name. They
 // rely on what a person sees and does, not on how the page is built.
@@ -123,6 +123,15 @@ test("Any public pull request opens from its address, without signing in", async
 }) => {
   await fakeGitHub(page);
   await page.goto("/ada/birds/pull/12");
+  await expect(shot(page, "birds", "new")).toBeInViewport({ ratio: 1 });
+});
+
+test("Private pull requests open too, once you sign in", async ({ page }) => {
+  await fakeGitHub(page);
+  await fakePrivateGitHub(page);
+  await page.goto("/ada/nest/pull/12");
+  await page.getByRole("link", { name: "Sign in with GitHub" }).tap();
+  await expect(page).toHaveURL("/ada/nest/pull/12");
   await expect(shot(page, "birds", "new")).toBeInViewport({ ratio: 1 });
 });
 

@@ -24,3 +24,5 @@ export function addRecent(opened: Recent) {
     // Saving isn't allowed here, so the list stays as it is.
   }
 }
+
+export const clearRecent = () => localStorage.removeItem(KEY);

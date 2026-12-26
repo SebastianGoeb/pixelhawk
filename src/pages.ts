@@ -3,18 +3,28 @@ import type { Change } from "./card.ts";
 import {
   createGitHub,
   GitHubError,
+  NoAccessError,
   type Answer,
   type ImageFile,
 } from "./github.ts";
 import { shortNames } from "./names.ts";
-import { addRecent, listRecent } from "./recent.ts";
-import { browserStore } from "./store.ts";
+import { addRecent, clearRecent, listRecent } from "./recent.ts";
+import {
+  accessLink,
+  canSignIn,
+  endSession,
+  getToken,
+  isSignedIn,
+  signInLink,
+} from "./session.ts";
+import { browserStore, clearBrowserStore } from "./store.ts";
 import { showScreenshots } from "./viewer.ts";
 
 const github = createGitHub({
   store: browserStore,
   fetch: (...request) => fetch(...request),
   now: Date.now,
+  getToken,
 });
 
 type Child = Node | string;
@@ -49,6 +59,49 @@ export function showProblem(problem: unknown) {
     element("p", {}, home()),
     element("h1", {}, "That didn’t work"),
     element("p", {}, known ? text : "Something went wrong in Pixelhawk."),
+    problem instanceof NoAccessError && canSignIn ? accessLinks() : "",
+  );
+}
+
+/** What to do about not seeing something. */
+const accessLinks = () =>
+  element(
+    "p",
+    { className: "links" },
+    isSignedIn()
+      ? link(accessLink, "Choose repositories")
+      : link(signInLink(), "Sign in with GitHub"),
+  );
+
+/** Signs out, and forgets what only the signed-in person may see. */
+async function signOut() {
+  try {
+    await endSession();
+    clearRecent();
+    await clearBrowserStore();
+    location.assign("/");
+  } catch (error) {
+    showProblem(error);
+  }
+}
+
+function account(): Child {
+  if (!canSignIn) return "";
+  if (!isSignedIn()) {
+    return element(
+      "p",
+      {},
+      link(signInLink(), "Sign in with GitHub"),
+      " to open private repositories",
+    );
+  }
+  const button = element("button", { type: "button" }, "Sign out");
+  button.addEventListener("click", () => void signOut());
+  return element(
+    "p",
+    { className: "links" },
+    link(accessLink, "Choose repositories"),
+    button,
   );
 }
 
@@ -90,6 +143,7 @@ export function showStart() {
       ? [element("h2", {}, "Recent"), element("ul", {}, ...recent)]
       : []),
     element("p", {}, link("/demo", "Try the demo")),
+    account(),
   );
 }
 

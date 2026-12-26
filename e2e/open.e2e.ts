@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fakeGitHub } from "./github.ts";
+import { fakeGitHub, fakePrivateGitHub } from "./github.ts";
 
 const ready = (page: Page) => page.locator(".card.ready");
 
@@ -118,4 +118,60 @@ test("an image that fails to load is tried again on return", async ({
     .first()
     .evaluate((e) => e.scrollIntoView());
   await expect(ready(page)).toHaveCount(2);
+});
+
+test("signing out forgets what only you may see", async ({ page }) => {
+  await fakeGitHub(page);
+  await fakePrivateGitHub(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sign in with GitHub" }).tap();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.goto("/ada/nest/pull/12");
+  await expect(ready(page)).toHaveCount(2);
+
+  await page.goto("/");
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await expect(page).toHaveScreenshot("signed-in.png");
+  await page.getByRole("button", { name: "Sign out" }).tap();
+  await expect(
+    page.getByRole("link", { name: "Sign in with GitHub" }),
+  ).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await page.goto("/ada/nest/pull/12");
+  await expect(page.getByText("It is private, or")).toBeVisible();
+});
+
+test("a repository that Pixelhawk may not see leads to the setting", async ({
+  page,
+}) => {
+  await fakeGitHub(page);
+  await fakePrivateGitHub(page);
+  await page.goto("/ada/secret/pull/1");
+  await page.getByRole("link", { name: "Sign in with GitHub" }).tap();
+  await expect(page.getByText("isn’t allowed to see")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Choose repositories" }),
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/apps/pixelhawk/installations/new",
+  );
+});
+
+test("a sign-in that has run out leads to signing in again", async ({
+  page,
+}) => {
+  await fakeGitHub(page);
+  await fakePrivateGitHub(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sign in with GitHub" }).tap();
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      status: 401,
+      headers: { "set-cookie": "signed-in=; Path=/; Max-Age=0" },
+    }),
+  );
+  await page.goto("/ada/nest/pull/12");
+  await expect(
+    page.getByRole("link", { name: "Sign in with GitHub" }),
+  ).toBeVisible();
 });

@@ -12,12 +12,16 @@ let saved: Map<string, Blob>;
 let answers: Record<string, () => Response>;
 let requests: string[];
 let time: number;
+let token: string | undefined;
+let tokensUsed: (string | null)[];
 
 beforeEach(() => {
   saved = new Map();
   answers = {};
   requests = [];
   time = 0;
+  token = undefined;
+  tokensUsed = [];
 });
 
 /** Pixelhawk opened anew: only what was saved carries over. */
@@ -27,12 +31,14 @@ const visit = () =>
       get: (key) => Promise.resolve(saved.get(key)),
       put: (key, value) => Promise.resolve(void saved.set(key, value)),
     },
-    fetch: (url) => {
+    fetch: (url, init) => {
+      tokensUsed.push(new Headers(init?.headers).get("authorization"));
       requests.push(url as string);
       const answer = answers[url as string];
       return Promise.resolve(answer?.() ?? new Response("", { status: 404 }));
     },
     now: () => time,
+    getToken: () => Promise.resolve(token),
   });
 
 const json = (data: unknown) => () => Response.json(data);
@@ -240,4 +246,57 @@ test("an image that isn't sent is not saved", async () => {
   await expect(visit().getImage(repo, image)).rejects.toThrow("didn’t send");
   answers[`${RAW}/one/x.png`] = text("owl");
   expect(await (await visit().getImage(repo, image)).text()).toBe("owl");
+});
+
+test("private images are found by asking GitHub where they are", async () => {
+  token = "secret";
+  for (const path of ["x.png", "y.png"]) {
+    answers[`${API}/contents/${path}?ref=one`] = json({
+      download_url: `https://files/${path}`,
+    });
+    answers[`https://files/${path}`] = text(`real ${path}`);
+  }
+  const github = visit();
+  const x = await github.getImage(repo, { commit: "one", path: "x.png" });
+  const y = await github.getImage(repo, { commit: "one", path: "y.png" });
+  expect(await x.text()).toBe("real x.png");
+  expect(await y.text()).toBe("real y.png");
+  expect(requests).toEqual([
+    `${RAW}/one/x.png`,
+    `${MEDIA}/one/x.png`,
+    `${API}/contents/x.png?ref=one`,
+    "https://files/x.png",
+    `${API}/contents/y.png?ref=one`,
+    "https://files/y.png",
+  ]);
+  // Only GitHub's API gets to see the token.
+  const asked = tokensUsed.map((used) => used === "Bearer secret");
+  expect(asked).toEqual([false, false, true, false, true, false]);
+});
+
+test("after signing out, images are looked for in public again", async () => {
+  token = "secret";
+  answers[`${API}/contents/x.png?ref=one`] = json({
+    download_url: "https://files/x.png",
+  });
+  answers["https://files/x.png"] = text("owl");
+  answers[`${RAW}/one/y.png`] = text("hawk");
+  const github = visit();
+  await github.getImage(repo, { commit: "one", path: "x.png" });
+  token = undefined;
+  const y = await github.getImage(repo, { commit: "one", path: "y.png" });
+  expect(await y.text()).toBe("hawk");
+});
+
+test("problems while signed in are explained", async () => {
+  token = "secret";
+  await expect(visit().getPull(repo, 7)).rejects.toThrow(
+    "isn’t allowed to see",
+  );
+  answers[`${API}/pulls/7`] = () =>
+    new Response("", {
+      status: 403,
+      headers: { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "600" },
+    });
+  await expect(visit().getPull(repo, 7)).rejects.toThrow("no more requests");
 });

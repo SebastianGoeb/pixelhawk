@@ -28,6 +28,7 @@ The [guide](guide.md) says how Pixelhawk works now, and may change with every re
 ## A phone is all you need
 
 - **Any public pull request opens from its address, without signing in.** That includes screenshots in Git LFS, which GitHub's own app doesn't show.
+- **Private pull requests open too, once you sign in.** You decide which repositories Pixelhawk may see.
 
 ## How these stay true
 

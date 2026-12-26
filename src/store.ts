@@ -37,3 +37,6 @@ export const browserStore: Store = {
     }
   },
 };
+
+/** Forgets everything that was saved. */
+export const clearBrowserStore = () => caches.delete(NAME);

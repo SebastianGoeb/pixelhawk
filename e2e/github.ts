@@ -64,3 +64,63 @@ export async function fakeGitHub(page: Page) {
   });
   return requests;
 }
+
+/**
+ * Stands in for GitHub's private repository ada/nest, which has the pull
+ * requests of ada/birds, and for Pixelhawk's server part. Use it on top of
+ * `fakeGitHub`.
+ */
+export async function fakePrivateGitHub(page: Page) {
+  const headers = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "authorization",
+  };
+  const missing = { status: 404, json: {}, headers };
+  await page.route(/\/ada\/nest\//, (route) => {
+    const request = route.request();
+    const { host, pathname, searchParams } = new URL(request.url());
+    if (host === "localhost:4173") return route.fallback();
+    if (host !== "api.github.com") {
+      const image = images[pathname.replace("/private/ada/nest/", "")];
+      return searchParams.get("token") === "short-lived"
+        ? route.fulfill({ body: image, headers })
+        : route.fulfill(missing);
+    }
+    if (request.method() === "OPTIONS") return route.fulfill({ headers });
+    if (request.headers().authorization !== "Bearer ada") {
+      return route.fulfill(missing);
+    }
+    const path = pathname.replace("/repos/ada/nest", "");
+    const file = `${searchParams.get("ref")}${path.replace("/contents", "")}`;
+    const json = path.startsWith("/contents/")
+      ? {
+          download_url: `https://media.githubusercontent.com/private/ada/nest/${file}?token=short-lived`,
+        }
+      : api[path];
+    return route.fulfill(json ? { json, headers } : missing);
+  });
+
+  const marker = (value: string, seconds: number) =>
+    `signed-in=${value}; Path=/; Max-Age=${seconds}`;
+  await page.route("**/api/session*", (route) => {
+    const request = route.request();
+    switch (request.method()) {
+      case "GET": {
+        const to = new URL(request.url()).searchParams.get("to")!;
+        return route.fulfill({
+          status: 302,
+          headers: { location: to, "set-cookie": marker("1", 1000) },
+        });
+      }
+      case "POST":
+        return route.fulfill({
+          json: { token: "ada", expiresAt: Date.now() + 8 * 3_600_000 },
+        });
+      default:
+        return route.fulfill({
+          status: 204,
+          headers: { "set-cookie": marker("", 0) },
+        });
+    }
+  });
+}

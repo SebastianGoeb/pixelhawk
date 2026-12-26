@@ -15,9 +15,18 @@ Or change the address yourself. Pixelhawk's addresses are GitHub's, with another
 | `github.com/owner/repo/pull/7` | `pixelhawk.goeb.info/owner/repo/pull/7` |
 | `github.com/owner/repo`        | `pixelhawk.goeb.info/owner/repo`        |
 
-You see every PNG, JPEG, WebP, GIF and AVIF image that the pull request changes, including those in Git LFS. The repository has to be public.
+You see every PNG, JPEG, WebP, GIF and AVIF image that the pull request changes, including those in Git LFS. Public repositories need no sign-in.
 
 **Try the demo** shows changes to a small made-up app instead.
+
+## Private repositories
+
+1. **Sign in with GitHub**, on the start page or where a pull request doesn't open.
+2. **Choose repositories** that Pixelhawk may see. GitHub asks for this once, and you can change it at any time.
+
+<img src="screenshots/signed-in.png" width="220" alt="The start page while signed in">
+
+You stay signed in on this browser until you sign out, or don't use Pixelhawk for six months. **Sign out** also deletes saved downloads and the list of what you opened.
 
 ## Gestures
 
@@ -101,4 +110,4 @@ Pixelhawk keeps what it downloads in your browser, so opening something again is
 
 Without a connection, Pixelhawk shows what it saved last and says from when it is. The page itself does need a connection to open. Your browser may delete saved downloads when space runs low.
 
-GitHub allows 60 requests an hour without signing in. Opening a pull request for the first time takes 3, or more if it changes 300 files or more. Images don't count. When the requests are used up, Pixelhawk says when you can go on.
+GitHub allows 60 requests an hour without signing in, and thousands when signed in. Opening a pull request for the first time takes 3, or more if it changes 300 files or more. Images don't count, except in private repositories, where each takes 1. When the requests are used up, Pixelhawk says when you can go on.

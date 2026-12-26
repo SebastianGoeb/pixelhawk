@@ -14,5 +14,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["demo-app", "src", "e2e", "*.ts"]
+  "include": ["api", "demo-app", "src", "e2e", "*.ts"]
 }
