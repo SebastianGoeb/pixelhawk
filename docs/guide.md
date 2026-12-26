@@ -37,7 +37,7 @@ The line at the bottom grows as you go through the screenshots. Its colour says 
 
 | Line   | Marker | The screenshot was |
 | ------ | ------ | ------------------ |
-| Yellow | ~      | Changed            |
+| Orange | ~      | Changed            |
 | Green  | +      | Added              |
 | Red    | −      | Removed            |
 
