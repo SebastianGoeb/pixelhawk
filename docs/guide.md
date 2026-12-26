@@ -33,6 +33,16 @@ You see every PNG, JPEG, WebP, GIF and AVIF image that the pull request changes,
 
 ## Swiping through
 
+The colour of the frame says what happened to a screenshot:
+
+| Frame  | The screenshot was |
+| ------ | ------------------ |
+| Yellow | Changed            |
+| Green  | Added              |
+| Red    | Removed            |
+
+The bar at the top has a part for each screenshot, in the same colours. It is pale until you have seen the screenshot, and thicker for the one on screen.
+
 Each swipe stops at the next screenshot. A reminder of the gestures shows until your first swipe or tap.
 
 <img src="screenshots/start.png" width="220" alt="The first screenshot, with a reminder of the gestures">
@@ -72,11 +82,11 @@ When both versions are on screen, they zoom and move together. While you are zoo
 
 ## Details and highlighted changes
 
-**Tap** to see the screenshot's name, whether it was changed, added or removed, and how far through you are.
+**Tap** to see the screenshot's name, its number, and how much of it changed, or that it was added or removed.
 
 <img src="screenshots/details.png" width="220" alt="The details of a screenshot">
 
-**Highlight changes** dims everything that stayed the same and says how much changed. It stays on for the next screenshots. Differences in shade too small to see are ignored. An added or removed screenshot has nothing to compare, so the button isn't there.
+**Highlight changes** dims everything that stayed the same. It stays on for the next screenshots. Differences in shade too small to see are ignored. An added or removed screenshot has nothing to compare, so the button isn't there.
 
 <img src="screenshots/highlight.png" width="220" alt="Only the changed parts are bright">
 

@@ -1,4 +1,4 @@
-import { createCard, type Change } from "./card.ts";
+import { createCard, describeKind, kindOf, type Change } from "./card.ts";
 import { describeShare } from "./diff.ts";
 
 // How many screenshots after this one to fetch in advance.
@@ -6,12 +6,13 @@ const AHEAD = 2;
 
 const VIEWER = `
   <main id="feed" tabindex="0" aria-label="Changed screenshots"></main>
+  <div id="progress" role="progressbar" aria-label="Screenshots" aria-valuemin="1"></div>
   <header id="details" hidden>
     <strong id="name"></strong>
+    <span id="position"></span>
     <span id="facts"></span>
   </header>
   <footer id="controls" hidden>
-    <span id="position"></span>
     <button id="highlight" type="button" aria-pressed="false">
       Highlight changes
     </button>
@@ -35,6 +36,15 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
   const highlightButton = find("highlight");
   const hint = find("hint");
 
+  const progress = find("progress");
+  progress.ariaValueMax = String(changes.length);
+  const steps = changes.map((change) => {
+    const step = document.createElement("i");
+    step.dataset.kind = kindOf(change);
+    return step;
+  });
+  progress.append(...steps);
+
   let current = 0;
   let highlighting = false;
 
@@ -54,22 +64,23 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
   end.append(heading, afterwards, restart);
   feed.append(...cards.map((card) => card.element), end);
 
-  function kindOfChange(change: Change): string {
-    if (!change.old) return "Added";
-    if (!change.new) return "Removed";
-    return "Changed";
-  }
-
   function update() {
     const card = cards.at(current);
     void loadNearby();
+    progress.ariaValueNow = String(Math.min(current + 1, cards.length));
+    steps[current]?.classList.add("seen");
+    steps.forEach((step, i) => step.classList.toggle("current", i === current));
     // The last page has nothing to describe or highlight.
     document.body.classList.toggle("at-end", !card);
     if (!card) return;
     find("name").textContent = card.change.name;
     find("position").textContent = `${current + 1} of ${cards.length}`;
-    find("facts").textContent = kindOfChange(card.change);
-    highlightButton.hidden = !card.change.old || !card.change.new;
+    const kind = kindOf(card.change);
+    find("facts").dataset.kind = kind;
+    find("facts").textContent = describeKind(card.change);
+    // Highlighting is all that the controls offer, and it takes two versions.
+    controls.hidden = details.hidden || kind !== "changed";
+    void compareCurrent();
   }
 
   /** Fetches this screenshot first, then the ones likely to be seen next. */
@@ -83,24 +94,24 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
 
   async function compareCurrent() {
     const card = cards.at(current);
-    if (!card || !highlighting) return;
+    // It takes a moment, so only when somebody looks at the result.
+    if (!card || (details.hidden && !highlighting)) return;
     const share = await card.compare();
     // Things may have moved on while the images were still loading.
-    if (share === undefined || card !== cards[current] || !highlighting) return;
+    if (share === undefined || card !== cards[current]) return;
     find("facts").textContent = describeShare(share);
   }
 
   function toggleDetails() {
     hint.hidden = true;
     details.hidden = !details.hidden;
-    controls.hidden = details.hidden;
+    update();
   }
 
   highlightButton.addEventListener("click", () => {
     highlighting = !highlighting;
     highlightButton.setAttribute("aria-pressed", String(highlighting));
     document.body.classList.toggle("highlighting", highlighting);
-    update();
     void compareCurrent();
   });
 
@@ -110,8 +121,15 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
     current = index;
     hint.hidden = true;
     update();
-    void compareCurrent();
   });
+
+  // Tells the labels on the screenshots how much room the details take.
+  const bars = new ResizeObserver(() => {
+    feed.style.setProperty("--details", `${details.offsetHeight}px`);
+    feed.style.setProperty("--controls", `${controls.offsetHeight}px`);
+  });
+  bars.observe(details);
+  bars.observe(controls);
 
   new ResizeObserver(() => {
     for (const card of cards) card.layOut();

@@ -20,6 +20,17 @@ export interface Change {
   new?: ImageSource;
 }
 
+export type Kind = "added" | "removed" | "changed";
+
+export function kindOf(change: Change): Kind {
+  if (!change.old) return "added";
+  if (!change.new) return "removed";
+  return "changed";
+}
+
+export const describeKind = (change: Change) =>
+  ({ added: "Added", removed: "Removed", changed: "Changed" })[kindOf(change)];
+
 /** Fetches an image when it is needed, and resolves to its address. */
 export type ImageSource = () => Promise<string>;
 
@@ -71,6 +82,8 @@ export function createCard(change: Change, onTap: () => void): Card {
     return { element: cell, label, version };
   });
 
+  create("div", "frame", element).dataset.kind = kindOf(change);
+
   const images = [...element.querySelectorAll("img")];
   const message = create("p", "message", element);
   let loading: Promise<void> | undefined;
@@ -107,7 +120,7 @@ export function createCard(change: Change, onTap: () => void): Card {
       width: element.clientWidth,
       height: element.clientHeight,
     };
-    const paired = change.old !== undefined && change.new !== undefined;
+    const paired = kindOf(change) === "changed";
     const layout = paired ? chooseLayout(size, screen) : "single";
     element.dataset.layout = layout;
     space = cellSize(layout, screen);

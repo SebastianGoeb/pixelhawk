@@ -138,7 +138,6 @@ test("highlighting dims what stayed the same, on every screenshot", async ({
   await open(page);
   await swipeTo(page, "phone/birds-filtered");
   await page.touchscreen.tap(200, 400);
-  await expect(page.locator("#facts")).toHaveText("Changed");
   const button = page.getByRole("button", { name: "Highlight changes" });
   await button.tap();
   await expect(page.locator("#facts")).toHaveText(/^\d+% changed$/);
@@ -150,7 +149,6 @@ test("highlighting dims what stayed the same, on every screenshot", async ({
   await expect(page.locator("#facts")).toHaveText(/^\d+% changed$/);
   await button.tap();
   await expect(mask).toBeHidden();
-  await expect(page.locator("#facts")).toHaveText("Changed");
 });
 
 test("an added screenshot says so and has nothing to compare", async ({
