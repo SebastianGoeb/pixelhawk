@@ -26,3 +26,16 @@ test("every tested screenshot is shown in the docs", () => {
   );
   expect(tested.filter((file) => !shown.has(file))).toEqual([]);
 });
+
+test("every requirement is tested, or says that it isn't met yet", () => {
+  const page = readFileSync("docs/requirements.md", "utf8");
+  const tests = readFileSync("e2e/requirements.e2e.ts", "utf8");
+  const requirements = [...page.matchAll(/^- \*\*(.+)\.\*\*(.*)$/gm)];
+  const met = requirements
+    .filter(([, , rest]) => !rest.includes("Not yet"))
+    .map(([, name]) => name);
+  const tested = [...tests.matchAll(/^test\("(.+?)"/gm)].map(
+    ([, name]) => name,
+  );
+  expect(tested.sort()).toEqual(met.sort());
+});

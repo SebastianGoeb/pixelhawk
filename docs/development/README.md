@@ -21,6 +21,8 @@ The guide's screenshots are the baselines of the gesture tests, so the guide can
 
 The gesture tests send real touches through Chromium. Safari on iPhone is not covered.
 
+Before changing how Pixelhawk behaves, read the [requirements](../requirements.md).
+
 [Deployment](deployment.md) explains how the live site is updated.
 
 ## Where things are
