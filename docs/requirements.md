@@ -2,7 +2,9 @@
 
 For anyone deciding how Pixelhawk should work: what it has to do for the person using it, whatever it looks like today.
 
-**Goal:** reviewing screenshot changes on a phone is as effortless as flicking through short videos.
+**Goal:** you see what a pull request changes for the people using the software, and decide in seconds whether you agree, without reading code.
+
+Today that means screenshots: reviewing their changes on a phone is as effortless as flicking through short videos. They are the first kind of evidence, not the only one that could be shown this way.
 
 The [guide](guide.md) says how Pixelhawk works now, and may change with every redesign. A requirement changes only when the need behind it does.
 
