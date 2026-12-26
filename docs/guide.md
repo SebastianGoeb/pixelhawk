@@ -33,15 +33,13 @@ You see every PNG, JPEG, WebP, GIF and AVIF image that the pull request changes,
 
 ## Swiping through
 
-The colour of the frame says what happened to a screenshot:
+The line at the bottom grows as you go through the screenshots. Its colour says what happened to the one on screen, and with the details open a marker says it too:
 
-| Frame  | The screenshot was |
-| ------ | ------------------ |
-| Yellow | Changed            |
-| Green  | Added              |
-| Red    | Removed            |
-
-The bar at the top has a part for each screenshot, in the same colours. It is pale until you have seen the screenshot, and thicker for the one on screen.
+| Line   | Marker | The screenshot was |
+| ------ | ------ | ------------------ |
+| Yellow | ~      | Changed            |
+| Green  | +      | Added              |
+| Red    | −      | Removed            |
 
 Each swipe stops at the next screenshot. A reminder of the gestures shows until your first swipe or tap.
 

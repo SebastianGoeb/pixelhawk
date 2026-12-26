@@ -182,60 +182,77 @@ body:not(.highlighting) canvas,
 
 [data-kind="added"] {
   --kind: #56d364;
+  --sign: "+";
 }
 
 [data-kind="removed"] {
   --kind: #ff7b72;
+  --sign: "−";
 }
 
 [data-kind="changed"] {
   --kind: #f2cc60;
+  --sign: "~";
 }
 
-/* Along the edge, where it covers nothing. The details say it in words. */
-.frame {
-  z-index: 1;
-  position: absolute;
-  inset: 0;
-  border: 4px solid var(--kind);
-  pointer-events: none;
-}
-
-#facts::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--kind);
-}
-
-/* One step per screenshot: muted until seen, and thicker while on screen. */
+/* A thin line at the very bottom. With the details it moves up into the
+   controls and gets a marker, as in a video player. */
 #progress {
   z-index: 1;
   position: fixed;
-  top: 0;
+  bottom: 0;
   inset-inline: 0;
-  display: flex;
-  gap: min(2px, 0.1%);
-  height: calc(env(safe-area-inset-top) + 8px);
-  padding-top: env(safe-area-inset-top);
-  background: rgb(0 0 0 / 75%);
+  height: 4px;
+  background: #444;
   pointer-events: none;
 }
 
+/* Starts with a stretch long enough to show its colour. */
 #progress i {
-  flex: 1;
-  height: 4px;
-  background: var(--kind);
-  opacity: 0.35;
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(32px + (100% - 32px) * var(--done));
+  background: var(--kind, #fff);
 }
 
-#progress .seen {
-  opacity: 1;
+#progress i::after {
+  content: var(--sign);
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  /* The signs sit low in their line. */
+  padding-bottom: 2px;
+  border-radius: 50%;
+  background: inherit;
+  color: #000;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  translate: 50% -50%;
+  scale: 0;
 }
 
-#progress .current {
-  height: 8px;
+.detailed:not(.at-end) #progress {
+  bottom: calc(var(--controls, 0px) - 22px);
+  inset-inline: 20px;
+}
+
+.detailed:not(.at-end) #progress i::after {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #progress,
+  #progress i,
+  #progress i::after {
+    transition: 0.2s;
+  }
 }
 
 .label {
@@ -257,7 +274,7 @@ body:not(.highlighting) canvas,
 }
 
 .card[data-layout="stacked"] .cell:last-of-type .label {
-  top: min(var(--image-bottom) + 8px, 100% - 34px - var(--controls, 0px));
+  top: min(var(--image-bottom) + 8px, 100% - 36px - var(--controls, 0px));
 }
 
 /* A single screenshot is the new one, so say something only when it isn't. */
@@ -266,7 +283,7 @@ body:not(.highlighting) canvas,
 }
 
 .card[data-layout="single"] .label {
-  top: max(var(--details, 0px) + 8px, env(safe-area-inset-top) + 16px);
+  top: max(var(--details, 0px) + 8px, env(safe-area-inset-top) + 12px);
   bottom: auto;
   left: 50%;
   translate: -50%;
@@ -288,13 +305,13 @@ body:not(.highlighting) canvas,
 #details {
   top: 0;
   flex-wrap: wrap;
-  padding: calc(env(safe-area-inset-top) + 18px) 16px 12px;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
 }
 
 #controls {
   bottom: 0;
   justify-content: flex-end;
-  padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  padding: 40px 16px calc(env(safe-area-inset-bottom) + 12px);
   /* Swipes and holds may start here too, except on the button. */
   pointer-events: none;
 }
@@ -313,9 +330,6 @@ body:not(.highlighting) canvas,
 }
 
 #facts {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   width: 100%;
 }
 

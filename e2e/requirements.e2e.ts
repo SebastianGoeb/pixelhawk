@@ -168,15 +168,17 @@ test("You can always see how far through you are", async ({ page }) => {
   }
 });
 
-/** The colour halfway down the left edge of the screen. */
-async function edgeColour(page: Page) {
-  const picture = (await page.screenshot()).toString("base64");
+/** The colour in the bottom left corner, where the progress line starts. */
+async function cornerColour(page: Page) {
+  const picture = (await page.screenshot({ animations: "disabled" })).toString(
+    "base64",
+  );
   return page.evaluate(async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
     const context = document.createElement("canvas").getContext("2d")!;
-    context.drawImage(image, -1, -image.height / 2);
+    context.drawImage(image, -4, 2 - image.height);
     return String(context.getImageData(0, 0, 1, 1).data);
   }, picture);
 }
@@ -196,7 +198,7 @@ test("You can tell at a glance whether a screenshot was added, removed or change
     await card.evaluate((e) => e.scrollIntoView());
     await expect(card).toBeInViewport({ ratio: 1 });
     await expect(card.getByText("Loading")).toHaveCount(0);
-    colours[name] = await edgeColour(page);
+    colours[name] = await cornerColour(page);
   }
   expect(colours["phone/identify"]).toBe(colours["phone/birds"]);
   expect(new Set(Object.values(colours)).size).toBe(3);

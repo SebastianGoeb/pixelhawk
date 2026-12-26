@@ -82,8 +82,6 @@ export function createCard(change: Change, onTap: () => void): Card {
     return { element: cell, label, version };
   });
 
-  create("div", "frame", element).dataset.kind = kindOf(change);
-
   const images = [...element.querySelectorAll("img")];
   const message = create("p", "message", element);
   let loading: Promise<void> | undefined;

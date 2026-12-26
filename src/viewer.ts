@@ -6,7 +6,7 @@ const AHEAD = 2;
 
 const VIEWER = `
   <main id="feed" tabindex="0" aria-label="Changed screenshots"></main>
-  <div id="progress" role="progressbar" aria-label="Screenshots" aria-valuemin="1"></div>
+  <div id="progress" role="progressbar" aria-label="Screenshots" aria-valuemin="1"><i></i></div>
   <header id="details" hidden>
     <strong id="name"></strong>
     <span id="position"></span>
@@ -38,13 +38,6 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
 
   const progress = find("progress");
   progress.ariaValueMax = String(changes.length);
-  const steps = changes.map((change) => {
-    const step = document.createElement("i");
-    step.dataset.kind = kindOf(change);
-    return step;
-  });
-  progress.append(...steps);
-
   let current = 0;
   let highlighting = false;
 
@@ -68,18 +61,18 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
     const card = cards.at(current);
     void loadNearby();
     progress.ariaValueNow = String(Math.min(current + 1, cards.length));
-    steps[current]?.classList.add("seen");
-    steps.forEach((step, i) => step.classList.toggle("current", i === current));
+    const done = Math.min(current / Math.max(1, cards.length - 1), 1);
+    progress.style.setProperty("--done", String(done));
+    progress.dataset.kind = card ? kindOf(card.change) : "";
     // The last page has nothing to describe or highlight.
     document.body.classList.toggle("at-end", !card);
     if (!card) return;
     find("name").textContent = card.change.name;
     find("position").textContent = `${current + 1} of ${cards.length}`;
     const kind = kindOf(card.change);
-    find("facts").dataset.kind = kind;
     find("facts").textContent = describeKind(card.change);
-    // Highlighting is all that the controls offer, and it takes two versions.
-    controls.hidden = details.hidden || kind !== "changed";
+    // Out of sight, but keeping its place, so that the progress doesn't jump.
+    highlightButton.style.visibility = kind === "changed" ? "" : "hidden";
     void compareCurrent();
   }
 
@@ -105,6 +98,8 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
   function toggleDetails() {
     hint.hidden = true;
     details.hidden = !details.hidden;
+    controls.hidden = details.hidden;
+    document.body.classList.toggle("detailed", !details.hidden);
     update();
   }
 
@@ -123,10 +118,10 @@ export function showScreenshots(changes: Change[], afterwards: HTMLElement) {
     update();
   });
 
-  // Tells the labels on the screenshots how much room the details take.
+  // Tells what lies on the screenshots how much room the details take.
   const bars = new ResizeObserver(() => {
-    feed.style.setProperty("--details", `${details.offsetHeight}px`);
-    feed.style.setProperty("--controls", `${controls.offsetHeight}px`);
+    document.body.style.setProperty("--details", `${details.offsetHeight}px`);
+    document.body.style.setProperty("--controls", `${controls.offsetHeight}px`);
   });
   bars.observe(details);
   bars.observe(controls);
