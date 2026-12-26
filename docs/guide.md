@@ -2,6 +2,25 @@
 
 For anyone reviewing screenshots with Pixelhawk on a phone.
 
+## Opening a pull request
+
+Paste a link from GitHub on the start page, or type `owner/repo` to choose from a repository's latest 30 pull requests. What you opened last is listed below.
+
+<img src="screenshots/open.png" width="220" alt="The start page"> <img src="screenshots/repo.png" width="220" alt="A repository's pull requests">
+
+Or change the address yourself. Pixelhawk's addresses are GitHub's, with another domain:
+
+| GitHub                         | Pixelhawk                               |
+| ------------------------------ | --------------------------------------- |
+| `github.com/owner/repo/pull/7` | `pixelhawk.goeb.info/owner/repo/pull/7` |
+| `github.com/owner/repo`        | `pixelhawk.goeb.info/owner/repo`        |
+
+You see every PNG, JPEG, WebP, GIF and AVIF image that the pull request changes, including those in Git LFS. The repository has to be public.
+
+**Try the demo** shows changes to a small made-up app instead.
+
+## Gestures
+
 | Do this              | To                                      |
 | -------------------- | --------------------------------------- |
 | Swipe up or down     | Go to the next or previous screenshot   |
@@ -18,9 +37,9 @@ Each swipe stops at the next screenshot. A reminder of the gestures shows until 
 
 <img src="screenshots/start.png" width="220" alt="The first screenshot, with a reminder of the gestures">
 
-After the last screenshot, **Back to the first** starts over. Approving and commenting aren't possible yet.
+After the last screenshot, **Review on GitHub** opens the pull request there, to approve it or comment. **Back to the first** starts over.
 
-<img src="screenshots/end.png" width="220" alt="The last page">
+<img src="screenshots/pull-end.png" width="220" alt="The last page of a pull request"> <img src="screenshots/end.png" width="220" alt="The last page of the demo">
 
 ## Comparing old and new
 
@@ -60,3 +79,18 @@ When both versions are on screen, they zoom and move together. While you are zoo
 **Highlight changes** dims everything that stayed the same and says how much changed. It stays on for the next screenshots. Differences in shade too small to see are ignored. An added or removed screenshot has nothing to compare, so the button isn't there.
 
 <img src="screenshots/highlight.png" width="220" alt="Only the changed parts are bright">
+
+## Saved downloads
+
+Pixelhawk keeps what it downloads in your browser, so opening something again is quick and costs little data. An image is downloaded once, even if several pull requests contain it.
+
+| What                    | Downloaded again                                            |
+| ----------------------- | ----------------------------------------------------------- |
+| Images                  | Never                                                       |
+| A merged pull request   | Never                                                       |
+| Any other pull request  | When you open it, if the last time was a minute ago or more |
+| A list of pull requests | The same                                                    |
+
+Without a connection, Pixelhawk shows what it saved last and says from when it is. The page itself does need a connection to open. Your browser may delete saved downloads when space runs low.
+
+GitHub allows 60 requests an hour without signing in. Opening a pull request for the first time takes 3, or more if it changes 300 files or more. Images don't count. When the requests are used up, Pixelhawk says when you can go on.

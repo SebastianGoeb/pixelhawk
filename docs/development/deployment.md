@@ -13,6 +13,8 @@ GitHub Actions runs the tests, not the deployment, and Vercel doesn't wait for t
 
 ## Configuration
 
+`vercel.json` answers every address with the same page, which then reads the address.
+
 These settings are in the Vercel project, not in this repository:
 
 - **Git LFS is on.** Without it, the build gets placeholders instead of the screenshots.

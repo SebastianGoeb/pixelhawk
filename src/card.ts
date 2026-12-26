@@ -1,4 +1,5 @@
 import { findChanges, type Changes } from "./diff.ts";
+import { GitHubError } from "./github.ts";
 import { listenForGestures } from "./gestures.ts";
 import { cellSize, chooseLayout, type Size } from "./layout.ts";
 import {
@@ -15,13 +16,18 @@ export type Version = "old" | "new";
 /** A changed screenshot. One that was added or removed has only one version. */
 export interface Change {
   name: string;
-  old?: string;
-  new?: string;
+  old?: ImageSource;
+  new?: ImageSource;
 }
+
+/** Fetches an image when it is needed, and resolves to its address. */
+export type ImageSource = () => Promise<string>;
 
 export interface Card {
   element: HTMLElement;
   change: Change;
+  /** Fetches the images, unless that has happened or is under way. */
+  load(): Promise<void>;
   /** Fits the screenshot to the screen again, for example after rotating. */
   layOut(): void;
   /**
@@ -56,19 +62,18 @@ export function createCard(change: Change, onTap: () => void): Card {
   const cells = (["old", "new"] as const).map((version): Cell => {
     const cell = create("div", "cell", element);
     for (const source of ["old", "new"] as const) {
-      const url = change[source];
-      if (!url) continue;
+      if (!change[source]) continue;
       const image = create("img", source, cell) as HTMLImageElement;
       image.alt = `${change.name}, ${source} version`;
       image.draggable = false;
-      image.src = url;
     }
     const label = create("span", "label", cell);
     return { element: cell, label, version };
   });
 
   const images = [...element.querySelectorAll("img")];
-  const loaded = Promise.all(images.map((image) => image.decode()));
+  const message = create("p", "message", element);
+  let loading: Promise<void> | undefined;
   const imageOf = (version: Version) =>
     element.querySelector<HTMLImageElement>(`img.${version}`);
 
@@ -97,6 +102,7 @@ export function createCard(change: Change, onTap: () => void): Card {
   }
 
   function layOut() {
+    if (!element.classList.contains("ready")) return;
     const screen = {
       width: element.clientWidth,
       height: element.clientHeight,
@@ -160,18 +166,44 @@ export function createCard(change: Change, onTap: () => void): Card {
     },
   });
 
-  void loaded.then(() => {
+  async function fetchImages() {
+    message.textContent = "Loading…";
+    await Promise.all(
+      (["old", "new"] as const).map(async (version) => {
+        const url = await change[version]?.();
+        if (!url) return;
+        const copies = element.querySelectorAll<HTMLImageElement>(
+          `img.${version}`,
+        );
+        for (const image of copies) image.src = url;
+        await Promise.all([...copies].map((image) => image.decode()));
+      }),
+    );
     // The larger of the two, so that neither version is cut off.
     size = {
       width: Math.max(...images.map((image) => image.naturalWidth)),
       height: Math.max(...images.map((image) => image.naturalHeight)),
     };
-    layOut();
+    message.remove();
     element.classList.add("ready");
-  });
+    layOut();
+  }
+
+  function load() {
+    loading ??= fetchImages().catch((error: unknown) => {
+      // Coming back to this card tries again.
+      loading = undefined;
+      message.textContent =
+        error instanceof GitHubError
+          ? error.message
+          : "This image can’t be shown.";
+    });
+    return loading;
+  }
 
   async function compare() {
-    await loaded;
+    await load();
+    if (!element.classList.contains("ready")) return undefined;
     const before = imageOf("old");
     const after = imageOf("new");
     if (!before || !after) return undefined;
@@ -183,7 +215,7 @@ export function createCard(change: Change, onTap: () => void): Card {
     return changes.share;
   }
 
-  return { element, change, layOut, compare };
+  return { element, change, load, layOut, compare };
 }
 
 function readPixels(image: HTMLImageElement) {

@@ -6,9 +6,12 @@ const card = (page: Page, name: string) =>
 const image = (page: Page, name: string, version: "old" | "new") =>
   page.getByRole("img", { name: `${name}, ${version} version` });
 
+const isLoaded = (page: Page, name: string) =>
+  expect(card(page, name)).toHaveClass(/ready/);
+
 async function open(page: Page) {
-  await page.goto("/");
-  await expect(page.locator(".card.ready")).toHaveCount(12);
+  await page.goto("/demo");
+  await isLoaded(page, "phone/birds");
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -25,7 +28,7 @@ async function swipeTo(page: Page, name: string) {
   const target = card(page, name);
   for (let swipes = 0; swipes < 12; swipes++) {
     const top = await target.evaluate((e) => e.getBoundingClientRect().top);
-    if (Math.abs(top) < 1) return;
+    if (Math.abs(top) < 1) return isLoaded(page, name);
     const feed = page.locator("#feed");
     const before = await feed.evaluate((e) => e.scrollTop);
     await swipeUp(page);
@@ -40,6 +43,7 @@ async function swipeTo(page: Page, name: string) {
 async function jumpTo(page: Page, name: string) {
   await card(page, name).evaluate((e) => e.scrollIntoView());
   await isOnScreen(page, name);
+  await isLoaded(page, name);
 }
 
 const isOnScreen = async (page: Page, name: string) =>
