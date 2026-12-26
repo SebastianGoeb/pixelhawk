@@ -39,6 +39,8 @@ Before changing how Pixelhawk behaves, read the [requirements](../requirements.m
 | `src/address.ts`  | Reads addresses and pasted links                         |
 | `src/pages.ts`    | The start page, lists, and problems                      |
 | `src/github.ts`   | Reads pull requests and images, and decides what to save |
+| `src/session.ts`  | Gets the token of whoever is signed in                   |
+| `api/session.ts`  | Signs in with GitHub, on the server                      |
 | `src/store.ts`    | Saves downloads in the browser                           |
 | `src/recent.ts`   | Remembers what was opened last                           |
 | `src/names.ts`    | Shortens the names of screenshots                        |
@@ -69,13 +71,28 @@ To add a change, use `isNew` in the app, add the screen to `e2e/field-guide.e2e.
 
 ## How downloads are saved
 
-The app talks to GitHub straight from the browser. There is no server and no key.
+The app talks to GitHub straight from the browser. Only [signing in](#how-signing-in-works) involves a server.
 
 - **Images are saved by content**, using the fingerprint (blob SHA) that Git gives every file. The same image in another commit, branch or repository is not downloaded again.
 - **What belongs to fixed commits is saved for good**, such as the comparison of two commits.
 - **The rest is reused for a minute**, which is how long GitHub itself allows.
 
 The browser tests use a stand-in for GitHub, so they don't notice if the real one changes.
+
+## How signing in works
+
+Pixelhawk is registered with GitHub as a GitHub App. Its secret key must stay out of the page, so `api/session.ts` runs on the server, as a Vercel Function:
+
+| Request                   | What it does                                                        |
+| ------------------------- | ------------------------------------------------------------------- |
+| `GET /api/session`        | Sends the person to GitHub                                          |
+| `GET /api/session?code=…` | Swaps GitHub's code for tokens when they return                     |
+| `POST /api/session`       | Gives the page a token for GitHub, renewed if it's about to run out |
+| `DELETE /api/session`     | Signs out                                                           |
+
+There is no database. The tokens are in a cookie that the page can't read, and the page keeps the one it gets in memory only.
+
+Signing in is offered only where the [settings](deployment.md#signing-in) for it exist, so not in `npm run dev` or in previews. The browser tests use a stand-in for the server.
 
 ## How swiping works
 

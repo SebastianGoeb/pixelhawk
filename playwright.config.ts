@@ -43,6 +43,8 @@ export default defineConfig({
     {
       command: "npm run build && npx vite preview --port 4173 --strictPort",
       url: "http://localhost:4173/",
+      // As if registered with GitHub. The tests stand in for the server part.
+      env: { VITE_GITHUB_CLIENT_ID: "test", VITE_GITHUB_APP: "pixelhawk" },
       reuseExistingServer: false,
     },
     {

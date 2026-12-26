@@ -6,6 +6,7 @@ export default defineConfig({
     coverage: {
       // The rest needs a real browser and is tested in e2e/.
       include: [
+        "api/session.ts",
         "src/address.ts",
         "src/diff.ts",
         "src/github.ts",
