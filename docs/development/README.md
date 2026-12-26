@@ -3,21 +3,21 @@
 For people working on Pixelhawk's code.
 
 ```sh
-git lfs pull       # the screenshots
+git lfs pull       # the screenshots and animations
 npm ci
 npm run dev        # also reachable from a phone on the same network
 ```
 
-| Command                   | What it does                                     |
-| ------------------------- | ------------------------------------------------ |
-| `npm test`                | Tests the logic and the docs                     |
-| `npm run test:e2e`        | Tests both apps in Chromium                      |
-| `npm run test:e2e:update` | The same, and updates all screenshots            |
-| `npm run lint`            | Finds common mistakes                            |
-| `npm run format`          | Formats everything                               |
-| `npm run build`           | Checks types and writes a static site to `dist/` |
+| Command                   | What it does                                         |
+| ------------------------- | ---------------------------------------------------- |
+| `npm test`                | Tests the logic and the docs                         |
+| `npm run test:e2e`        | Tests both apps in Chromium                          |
+| `npm run test:e2e:update` | The same, and updates all screenshots and animations |
+| `npm run lint`            | Finds common mistakes                                |
+| `npm run format`          | Formats everything                                   |
+| `npm run build`           | Checks types and writes a static site to `dist/`     |
 
-The guide's screenshots are the baselines of the gesture tests, so the guide can't go out of date unnoticed.
+The guide's screenshots are the baselines of the gesture tests, so the guide can't go out of date unnoticed. That goes for its animation too. `e2e/animations.e2e.ts` performs the gestures and takes one frame per step, and the test fails if a frame looks different.
 
 The gesture tests send real touches through Chromium. Safari on iPhone is not covered.
 

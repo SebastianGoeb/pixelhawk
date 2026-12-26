@@ -31,6 +31,10 @@ You see every PNG, JPEG, WebP, GIF and AVIF image that the pull request changes,
 | Tap                  | Show or hide the details                |
 | Rotate the phone     | Get the layout that suits that shape    |
 
+Holding twice to compare, then swiping up. The circle is a finger:
+
+<img src="screenshots/hold-and-swipe.webp" width="220" alt="Holding a screenshot swaps it for the old version and back. Swiping up brings the next one.">
+
 ## Swiping through
 
 The line at the bottom grows as you go through the screenshots. Its colour says what happened to the one on screen, and with the details open a marker says it too:
