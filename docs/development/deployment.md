@@ -1,0 +1,19 @@
+# Deployment
+
+Vercel builds this repository and hosts Pixelhawk at <https://pixelhawk.goeb.info/>.
+
+| Push to          | Result                                              |
+| ---------------- | --------------------------------------------------- |
+| `main`           | The live site is updated.                           |
+| Any other branch | A preview with its own address, linked from the PR. |
+
+The live site is open to anyone. Previews ask you to sign in to Vercel.
+
+GitHub Actions runs the tests, not the deployment, and Vercel doesn't wait for them. Merge only when they have passed.
+
+## Configuration
+
+These settings are in the Vercel project, not in this repository:
+
+- **Git LFS is on.** Without it, the build gets placeholders instead of the screenshots.
+- **The domain.** Its DNS records are in Cloudflare: a `pixelhawk` CNAME that points to Vercel, and a `_vercel` TXT that proves who owns the domain.
